@@ -1,8 +1,0 @@
-[
-  { "id": "p1", "name": "Virat Kohli", "country": "India", "isOverseas": false, "role": "BATSMAN", "set": "SET 1: MARQUEE", "tier": "BLITZ", "basePrice": 20000000, "rating": 97, "stats": { "matches": 252, "runs": 8004, "avg": 38.7, "sr": 132.0, "wickets": 4, "econ": 8.8 }, "note": "IPL Legend & Run Machine", "fantasyPts": 9850 },
-  { "id": "p2", "name": "Jasprit Bumrah", "country": "India", "isOverseas": false, "role": "BOWLER", "set": "SET 1: MARQUEE", "tier": "BLITZ", "basePrice": 20000000, "rating": 97, "stats": { "matches": 133, "runs": 69, "avg": 9.8, "sr": 104.2, "wickets": 165, "econ": 7.3 }, "note": "Elite T20 Fast Bowler", "fantasyPts": 9920 },
-  { "id": "p3", "name": "MS Dhoni", "country": "India", "isOverseas": false, "role": "WICKET_KEEPER", "set": "SET 1: MARQUEE", "tier": "BLITZ", "basePrice": 20000000, "rating": 92, "stats": { "matches": 264, "runs": 5243, "avg": 39.1, "sr": 137.5, "wickets": 0, "econ": 0 }, "note": "5-Time IPL Winning Captain", "fantasyPts": 9390 },
-  { "id": "p4", "name": "Heinrich Klaasen", "country": "South Africa", "isOverseas": true, "role": "WICKET_KEEPER", "set": "SET 1: MARQUEE", "tier": "BLITZ", "basePrice": 20000000, "rating": 96, "stats": { "matches": 35, "runs": 993, "avg": 38.2, "sr": 168.3, "wickets": 0, "econ": 0 }, "note": "Destructive Overseas Finisher", "fantasyPts": 9680 },
-  { "id": "p5", "name": "Rashid Khan", "country": "Afghanistan", "isOverseas": true, "role": "BOWLER", "set": "SET 1: MARQUEE", "tier": "BLITZ", "basePrice": 20000000, "rating": 94, "stats": { "matches": 121, "runs": 545, "avg": 14.3, "sr": 152.2, "wickets": 149, "econ": 6.82 }, "note": "World-Class T20 Leg-Spinner", "fantasyPts": 9760 }
-]
-```
