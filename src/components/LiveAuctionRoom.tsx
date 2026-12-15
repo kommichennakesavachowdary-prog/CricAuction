@@ -13,6 +13,8 @@ import {
   Gavel,
   Hand,
   Layers,
+  Mic,
+  Music,
   Pause,
   Play,
   Shield,
@@ -20,6 +22,7 @@ import {
   Sparkles,
   UserMinus,
   Users,
+  Volume2,
   X,
 } from 'lucide-react';
 import {
@@ -39,7 +42,14 @@ import {
   pickAiBidder,
   simulateRemainingAuction,
 } from '../engine/aiEngine';
-import { playTone, speakAuctioneer, stopAuctioneerSpeech } from '../engine/audio';
+import {
+  formatSpeechCurrency,
+  getTeamAnthemInfo,
+  playTeamAnthem,
+  playTone,
+  speakAuctioneer,
+  stopAuctioneerSpeech,
+} from '../engine/audio';
 import { exportSoldCardPNG } from '../utils/cardExport';
 import { RoomSyncClient, SyncMessage } from '../engine/multiplayer';
 import { TeamCrest } from './TeamCrest';
@@ -107,6 +117,12 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
   const [showParticipants, setShowParticipants] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string>(isMultiplayer ? 'Connecting...' : 'Offline Solo');
+  const [auctioneerLine, setAuctioneerLine] = useState<string>('Welcome to the Auction Floor!');
+  const [nowPlayingAnthem, setNowPlayingAnthem] = useState<{
+    teamCode: string;
+    teamName: string;
+    title: string;
+  } | null>(null);
   const [rtmPrompt, setRtmPrompt] = useState<{
     player: Player;
     winnerCode: string;
@@ -138,12 +154,18 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
   // Announce new player when index changes
   useEffect(() => {
     if (!currentPlayer) return;
+    const line = `Lot ${currentIndex + 1}: ${currentPlayer.name} (${currentPlayer.role}, ${currentPlayer.country}) — Base ${formatCurrency(
+      currentPlayer.basePrice,
+      mode.league
+    )}`;
+    setAuctioneerLine(line);
     speakAuctioneer(
-      `Next up, ${currentPlayer.name}, ${currentPlayer.role}. Base price ${formatCurrency(
+      `Lot ${currentIndex + 1}: ${currentPlayer.name}, ${currentPlayer.role} from ${currentPlayer.country}. Base price ${formatSpeechCurrency(
         currentPlayer.basePrice,
         mode.league
       )}.`,
-      voiceSettings
+      voiceSettings,
+      'HIGH'
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex]);
@@ -287,11 +309,25 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
     };
 
     const nextSold = [newSoldItem, ...soldItems];
+    const anthem = getTeamAnthemInfo(winnerCode, winnerTeam.name);
 
-    playTone('SOLD', voiceSettings.soundEnabled);
+    playTone('GAVEL', voiceSettings.soundEnabled);
+    playTeamAnthem(winnerCode, voiceSettings.soundEnabled, winnerTeam.name);
+    setNowPlayingAnthem({
+      teamCode: winnerCode,
+      teamName: winnerTeam.name,
+      title: anthem.title,
+    });
+    setAuctioneerLine(
+      `SOLD! ${player.name} to ${winnerTeam.name} for ${formatCurrency(finalPrice, mode.league)}! ♪ ${anthem.title}`
+    );
     speakAuctioneer(
-      `Sold! ${player.name} goes to ${winnerTeam.name} for ${formatCurrency(finalPrice, mode.league)}!`,
-      voiceSettings
+      `Sold! ${player.name} goes to ${winnerTeam.name} for ${formatSpeechCurrency(
+        finalPrice,
+        mode.league
+      )}! ${anthem.chant}`,
+      voiceSettings,
+      'HIGH'
     );
 
     setActivity((prev) => [
@@ -320,7 +356,8 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
 
     if (!highestBidder) {
       playTone('UNSOLD', voiceSettings.soundEnabled);
-      speakAuctioneer(`${currentPlayer.name} goes unsold.`, voiceSettings);
+      setAuctioneerLine(`Passed in — ${currentPlayer.name} goes UNSOLD.`);
+      speakAuctioneer(`${currentPlayer.name} goes unsold.`, voiceSettings, 'HIGH');
       const nextUnsold = [...unsoldPlayers, currentPlayer];
       setActivity((prev) => [
         {
@@ -386,6 +423,14 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
     setCurrentBid(amount);
     setHighestBidder(teamCode);
     setTimer(roomSettings.timerSeconds);
+    setAuctioneerLine(
+      `${team.name} bid ${formatCurrency(amount, mode.league)} for ${currentPlayer.name}!`
+    );
+    speakAuctioneer(
+      `${team.name} at ${formatSpeechCurrency(amount, mode.league)}!`,
+      voiceSettings,
+      'NORMAL'
+    );
     setTeams((prev) => prev.map((t) => (t.code === teamCode ? { ...t, passedCurrent: false } : t)));
     setActivity((prev) => [
       {
@@ -452,6 +497,22 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
     return () => window.clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex, currentBid, highestBidder, isPaused, rtmPrompt, isHost, isMultiplayer]);
+
+  // Countdown tension voice calls ("Going once!", "Going twice!", "Final call!")
+  useEffect(() => {
+    if (isPaused || !currentPlayer || rtmPrompt || !highestBidder) return;
+    if (timer === 3) {
+      setAuctioneerLine(`Going once at ${formatCurrency(currentBid, mode.league)} (${highestBidder})!`);
+      speakAuctioneer('Going once!', voiceSettings, 'NORMAL');
+    } else if (timer === 2) {
+      setAuctioneerLine(`Going twice at ${formatCurrency(currentBid, mode.league)} to ${highestBidder}!`);
+      speakAuctioneer('Going twice!', voiceSettings, 'NORMAL');
+    } else if (timer === 1) {
+      setAuctioneerLine(`Final call for ${currentPlayer.name} — gavel ready!`);
+      speakAuctioneer('Final call!', voiceSettings, 'NORMAL');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer, highestBidder, isPaused, rtmPrompt]);
 
   const handleFastForward = () => {
     setShowFastForwardConfirm(false);
@@ -685,7 +746,14 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
                   <div className="px-2.5 pb-2.5 pt-1 border-t border-slate-800/80 space-y-2">
                     <div className="flex items-center justify-between text-[10px] text-slate-400">
                       <span>Spent: {formatCurrency(t.initialPurse - t.purse, mode.league)}</span>
-                      <span className="text-emerald-400 font-bold">Scout: {scout.overall}/100</span>
+                      <button
+                        onClick={() => playTeamAnthem(t.code, true, t.name)}
+                        className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold flex items-center gap-1 hover:bg-amber-500/25"
+                        title={`Play ${t.name} Anthem`}
+                      >
+                        <Volume2 className="w-3 h-3" /> Song
+                      </button>
+                      <span className="text-amber-400 font-bold">Scout: {scout.overall}/100</span>
                     </div>
                     {t.roster.length === 0 ? (
                       <div className="text-[11px] text-slate-500 py-2 text-center">
@@ -750,6 +818,26 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
                 <Layers className="w-3.5 h-3.5 text-amber-400" />
                 Roster &amp; Pool
               </button>
+            </div>
+
+            {/* Live Auctioneer Voice Callout & Team Anthem Bar */}
+            <div className="mt-3 px-3.5 py-2 rounded-xl bg-theme-elevated border border-amber-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <Mic className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-pulse" />
+                <span className="text-amber-200 font-semibold truncate">{auctioneerLine}</span>
+              </div>
+              {nowPlayingAnthem && (
+                <button
+                  onClick={() =>
+                    playTeamAnthem(nowPlayingAnthem.teamCode, true, nowPlayingAnthem.teamName)
+                  }
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-black flex items-center gap-1.5 shrink-0 hover:bg-amber-500/25"
+                  title="Replay winning franchise anthem"
+                >
+                  <Music className="w-3 h-3" />
+                  {nowPlayingAnthem.teamCode}: {nowPlayingAnthem.title}
+                </button>
+              )}
             </div>
 
             {/* Player Spotlight */}

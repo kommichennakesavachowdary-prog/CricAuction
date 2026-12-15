@@ -1,0 +1,21 @@
+// Official franchise logos hosted on Wikimedia Commons (paired with custom vector crest fallback in TeamCrest)
+export const TEAM_LOGOS: Record<string, string> = {
+  CSK: 'https://thumb.wikimedia.org/wikipedia/en/thumb/2/2b/Chennai_Super_Kings_Logo.svg/330px-Chennai_Super_Kings_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  MI: 'https://thumb.wikimedia.org/wikipedia/en/thumb/c/cd/Mumbai_Indians_Logo.svg/330px-Mumbai_Indians_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  RCB: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d4/Royal_Challengers_Bengaluru_Logo.svg/330px-Royal_Challengers_Bengaluru_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  KKR: 'https://thumb.wikimedia.org/wikipedia/en/thumb/4/4c/Kolkata_Knight_Riders_Logo.svg/330px-Kolkata_Knight_Riders_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  SRH: 'https://thumb.wikimedia.org/wikipedia/en/thumb/5/51/Sunrisers_Hyderabad_Logo.svg/330px-Sunrisers_Hyderabad_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  RR: 'https://thumb.wikimedia.org/wikipedia/en/thumb/5/5c/This_is_the_logo_for_Rajasthan_Royals%2C_a_cricket_team_playing_in_the_Indian_Premier_League_%28IPL%29.svg/330px-This_is_the_logo_for_Rajasthan_Royals%2C_a_cricket_team_playing_in_the_Indian_Premier_League_%28IPL%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  DC: 'https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/Delhi_Capitals.svg/330px-Delhi_Capitals.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  PBKS: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d4/Punjab_Kings_Logo.svg/330px-Punjab_Kings_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  GT: 'https://thumb.wikimedia.org/wikipedia/en/thumb/0/09/Gujarat_Titans_Logo.svg/330px-Gujarat_Titans_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  LSG: 'https://thumb.wikimedia.org/wikipedia/en/thumb/3/34/Lucknow_Super_Giants_Logo.svg/330px-Lucknow_Super_Giants_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  BPH: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d1/Birmingham_Phoenix_logo.svg/330px-Birmingham_Phoenix_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  LSP: 'https://thumb.wikimedia.org/wikipedia/en/thumb/d/d2/London_Spirit_new_logo.svg/330px-London_Spirit_new_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  MOR: 'https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/Manchester_Originals_logo.svg/330px-Manchester_Originals_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  NSC: 'https://thumb.wikimedia.org/wikipedia/en/thumb/8/88/Northern_Superchargers_logo.svg/330px-Northern_Superchargers_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  OIN: 'https://thumb.wikimedia.org/wikipedia/en/thumb/9/96/Oval_Invincibles_logo.svg/330px-Oval_Invincibles_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  SBR: 'https://thumb.wikimedia.org/wikipedia/en/thumb/e/e5/Southern_Brave_logo.svg/330px-Southern_Brave_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  TRT: 'https://thumb.wikimedia.org/wikipedia/en/thumb/6/6d/Trent_Rockets_svg_logo.svg/330px-Trent_Rockets_svg_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+  WFR: 'https://thumb.wikimedia.org/wikipedia/en/thumb/7/7c/Welsh_Fire_logo.svg/330px-Welsh_Fire_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail',
+};

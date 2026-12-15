@@ -11,6 +11,7 @@ import {
   Globe,
   History,
   Lock,
+  Music,
   Play,
   Plus,
   Sparkles,
@@ -23,6 +24,7 @@ import { getFranchisesForLeague } from '../data/franchises';
 import { getRetainedRoster } from '../data/retentions';
 import { AuctionModeId, CompletedAuctionRecord, LeagueId } from '../types';
 import { formatCurrency, formatTimeAgo } from '../utils/currency';
+import { getTeamAnthemInfo, playTeamAnthem } from '../engine/audio';
 import { TeamCrest } from './TeamCrest';
 import { AppRoute } from './Navbar';
 
@@ -394,7 +396,27 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <TeamCrest code={f.code} size="sm" />
-                        {selected && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playTeamAnthem(f.code, true, f.name);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.stopPropagation();
+                                playTeamAnthem(f.code, true, f.name);
+                              }
+                            }}
+                            title={`Play ${getTeamAnthemInfo(f.code, f.name).title}`}
+                            className="p-1 rounded-md bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-400"
+                          >
+                            <Music className="w-3 h-3" />
+                          </span>
+                          {selected && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
+                        </div>
                       </div>
                       <div className="text-xs font-bold text-white truncate">{f.name}</div>
                       <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
