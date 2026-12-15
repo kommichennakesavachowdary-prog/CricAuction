@@ -40,7 +40,9 @@ interface LandingHubProps {
   onCreateMultiplayerRoom: (isPublic: boolean) => void;
   onJoinMultiplayerRoom: (roomCode: string, teamCode: string) => void;
   history: CompletedAuctionRecord[];
+  trophyCount: number;
   onViewSummaryRecord: (record: CompletedAuctionRecord) => void;
+  onPlaySummaryTournament: (record: CompletedAuctionRecord) => void;
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -76,7 +78,9 @@ export const LandingHub: React.FC<LandingHubProps> = ({
   onCreateMultiplayerRoom,
   onJoinMultiplayerRoom,
   history,
+  trophyCount,
   onViewSummaryRecord,
+  onPlaySummaryTournament,
   onNavigate,
 }) => {
   const [hubTab, setHubTab] = useState<'CREATE' | 'JOIN' | 'HISTORY'>('CREATE');
@@ -104,19 +108,19 @@ export const LandingHub: React.FC<LandingHubProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-5 py-6 space-y-8">
       {/* Top Announcement Strip */}
-      <div className="rounded-xl bg-[#101418] border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="rounded-xl bg-theme-surface border border-amber-500/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            NEW
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/35">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            STADIUM GOLD
           </span>
           <span className="text-slate-300">
-            Mini 2027 Retained Cores, The Hundred UK League, Pre-Auction Trades, AI Scout Ratings &amp; 4 Solo Mini Games are live!
+            All 174 player portraits, Championship Gold theme &amp; Post-Auction Trophy Season Matches are now live!
           </span>
         </div>
         <button
           onClick={() => onNavigate('GUIDE')}
-          className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1"
+          className="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
         >
           Read Rulebook <ArrowRight className="w-3.5 h-3.5" />
         </button>
@@ -125,24 +129,24 @@ export const LandingHub: React.FC<LandingHubProps> = ({
       {/* Hero Split + Live Signings Ticker */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left Hero */}
-        <div className="lg:col-span-7 bg-[#101418] border border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -right-24 -top-24 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+        <div className="lg:col-span-7 bg-theme-surface border border-amber-500/25 rounded-2xl p-5 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-xl">
+          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl pointer-events-none" />
           <div className="space-y-4 relative">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
                 <Flame className="w-3.5 h-3.5" /> 78 LIVE SIMULATIONS TODAY
               </span>
               <span className="text-[11px] font-semibold text-slate-400">
-                100% Free • Offline Solo + WebRTC Multiplayer
+                Auction + Live Cricket Matches + Trophy Playoffs
               </span>
             </div>
 
             <h1 className="font-display text-4xl sm:text-6xl font-black uppercase tracking-tight leading-[0.95] text-white">
-              CRICKET <span className="text-emerald-400">AUCTION</span> ARENA
+              BUILD YOUR <span className="text-amber-400">CHAMPION</span> SQUAD
             </h1>
 
             <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Step into the war room across 7 IPL formats and The Hundred. Outbid intelligent AI GMs or friends in real time, execute cash &amp; swap trades, deploy RTM cards, and get graded by the AI Scout.
+              Draft across 7 IPL formats and The Hundred with real player portraits, smart AI GMs, and cash/swap trades — then take your Playing XI onto the pitch to play matches and win the Championship Trophy.
             </p>
           </div>
 
@@ -203,17 +207,24 @@ export const LandingHub: React.FC<LandingHubProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-[#0B0E12] border border-slate-800">
-                <div className="text-slate-400">Completed Auctions</div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="p-3 rounded-xl bg-theme-elevated border border-slate-800">
+                <div className="text-slate-400 text-[11px]">Auctions</div>
                 <div className="text-lg font-black text-white tabular-nums mt-0.5">
                   {history.length}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[#0B0E12] border border-slate-800">
-                <div className="text-slate-400">Player Pool</div>
-                <div className="text-lg font-black text-emerald-400 tabular-nums mt-0.5">
-                  170+ Stars
+              <div className="p-3 rounded-xl bg-theme-elevated border border-slate-800">
+                <div className="text-slate-400 text-[11px]">Trophies</div>
+                <div className="text-lg font-black text-amber-400 tabular-nums mt-0.5 flex items-center gap-1">
+                  <Trophy className="w-4 h-4" />
+                  {trophyCount}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-theme-elevated border border-slate-800">
+                <div className="text-slate-400 text-[11px]">Portraits</div>
+                <div className="text-lg font-black text-sky-400 tabular-nums mt-0.5">
+                  174 Stars
                 </div>
               </div>
             </div>
@@ -221,7 +232,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
 
           <button
             onClick={onStartSoloAuction}
-            className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-500/15"
+            className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-amber-500/20"
           >
             <Zap className="w-4 h-4" />
             Quick Start {activeModeConfig.name} ({selectedTeamCode})
@@ -230,8 +241,8 @@ export const LandingHub: React.FC<LandingHubProps> = ({
       </section>
 
       {/* Main Auction Hub Tabs: Create / Join / History */}
-      <section className="bg-[#101418] border border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-4 sm:px-6 py-3 border-b border-slate-800 bg-[#0B0E12] flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-theme-surface border border-amber-500/20 rounded-2xl overflow-hidden shadow-xl">
+        <div className="px-4 sm:px-6 py-3 border-b border-slate-800 bg-theme-elevated flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
             {(
               [
@@ -245,7 +256,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                 onClick={() => setHubTab(tab.id)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
                   hubTab === tab.id
-                    ? 'bg-emerald-500 text-slate-950'
+                    ? 'bg-amber-500 text-slate-950'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
                 }`}
               >
@@ -261,7 +272,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                 onClick={() => handleLeagueSwitch('IPL')}
                 className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
                   selectedLeague === 'IPL'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -271,12 +282,12 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                 onClick={() => handleLeagueSwitch('HUNDRED')}
                 className={`px-3 py-1 rounded-md text-xs font-bold transition-colors flex items-center gap-1 ${
                   selectedLeague === 'HUNDRED'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
                 The Hundred (8 UK)
-                <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500 text-slate-950 font-black">
+                <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500 text-slate-950 font-black">
                   NEW
                 </span>
               </button>
@@ -311,8 +322,8 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                       onClick={() => onSelectMode(m.id)}
                       className={`text-left p-4 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
                         active
-                          ? 'bg-emerald-500/10 border-emerald-500 shadow-lg shadow-emerald-500/10'
-                          : 'bg-[#0B0E12] border-slate-800 hover:border-slate-700'
+                          ? 'bg-amber-500/10 border-amber-500 shadow-lg shadow-amber-500/10'
+                          : 'bg-theme-elevated border-slate-800 hover:border-slate-700'
                       }`}
                     >
                       <div>
@@ -321,7 +332,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                           <span
                             className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${
                               active
-                                ? 'bg-emerald-500 text-slate-950'
+                                ? 'bg-amber-500 text-slate-950'
                                 : 'bg-slate-800 text-slate-300'
                             }`}
                           >
@@ -333,7 +344,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                         </p>
                       </div>
                       <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-semibold">
-                        <span className="text-emerald-400 tabular-nums">
+                        <span className="text-amber-400 tabular-nums">
                           {formatCurrency(m.salaryCap, m.league)}
                         </span>
                         <span className="text-slate-400">
@@ -377,13 +388,13 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                       onClick={() => onSelectTeamCode(f.code)}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         selected
-                          ? 'bg-emerald-500/10 border-emerald-500'
-                          : 'bg-[#0B0E12] border-slate-800 hover:border-slate-700'
+                          ? 'bg-amber-500/10 border-amber-500'
+                          : 'bg-theme-elevated border-slate-800 hover:border-slate-700'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <TeamCrest code={f.code} size="sm" />
-                        {selected && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                        {selected && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
                       </div>
                       <div className="text-xs font-bold text-white truncate">{f.name}</div>
                       <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
@@ -426,11 +437,11 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                     onClick={() => setRoomKind(opt.id)}
                     className={`px-3.5 py-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-colors ${
                       roomKind === opt.id
-                        ? 'bg-emerald-500/15 border-emerald-500 text-white'
-                        : 'bg-[#0B0E12] border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-amber-500/15 border-amber-500 text-white'
+                        : 'bg-theme-elevated border-slate-800 text-slate-400 hover:text-white'
                     }`}
                   >
-                    <span className={roomKind === opt.id ? 'text-emerald-400' : 'text-slate-500'}>
+                    <span className={roomKind === opt.id ? 'text-amber-400' : 'text-slate-500'}>
                       {opt.icon}
                     </span>
                     <div>
@@ -446,7 +457,7 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                   if (roomKind === 'SOLO') onStartSoloAuction();
                   else onCreateMultiplayerRoom(roomKind === 'PUBLIC');
                 }}
-                className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 shrink-0"
+                className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 shrink-0"
               >
                 <Play className="w-4 h-4 fill-current" />
                 {roomKind === 'SOLO'
@@ -570,12 +581,21 @@ export const LandingHub: React.FC<LandingHubProps> = ({
                         </div>
                       </div>
                     </div>
-                    <button
-                      onClick={() => onViewSummaryRecord(rec)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500 text-xs font-bold text-white shrink-0"
-                    >
-                      View Summary
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => onPlaySummaryTournament(rec)}
+                        className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1"
+                      >
+                        <Trophy className="w-3 h-3" />
+                        Play Season
+                      </button>
+                      <button
+                        onClick={() => onViewSummaryRecord(rec)}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-bold text-white"
+                      >
+                        Summary
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

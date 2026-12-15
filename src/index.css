@@ -2,12 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+html[data-theme='GOLD_STADIUM'] {
+  --ca-canvas: #060913;
+  --ca-surface: #0d1424;
+  --ca-elevated: #0a101d;
+  --ca-glow: rgba(245, 158, 11, 0.14);
+  --ca-glow-secondary: rgba(56, 189, 248, 0.1);
+}
+
+html[data-theme='CRIMSON_NIGHT'] {
+  --ca-canvas: #0a060b;
+  --ca-surface: #160e19;
+  --ca-elevated: #110a14;
+  --ca-glow: rgba(244, 63, 94, 0.15);
+  --ca-glow-secondary: rgba(245, 158, 11, 0.1);
+}
+
+html[data-theme='EMERALD_ARENA'] {
+  --ca-canvas: #060b0a;
+  --ca-surface: #0e1615;
+  --ca-elevated: #0a1110;
+  --ca-glow: rgba(16, 185, 129, 0.14);
+  --ca-glow-secondary: rgba(56, 189, 248, 0.08);
+}
+
 @layer base {
   body {
-    background-color: #080a0c;
-    color: #f1f5f9;
+    background-color: var(--ca-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, var(--ca-glow), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, var(--ca-glow-secondary), transparent 70%);
+    background-attachment: fixed;
+    color: #f8fafc;
     font-family: 'Inter', system-ui, sans-serif;
   }
+}
+
+.bg-theme-canvas {
+  background-color: var(--ca-canvas);
+}
+
+.bg-theme-surface {
+  background-color: var(--ca-surface);
+}
+
+.bg-theme-elevated {
+  background-color: var(--ca-elevated);
 }
 
 .tabular-nums {
@@ -32,12 +73,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0d1117;
+  background: #0a101d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27303f;
+  background: #273248;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b475c;
+  background: #475569;
 }

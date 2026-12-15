@@ -3,6 +3,7 @@ import { Award, ListFilter, Search, Users, X } from 'lucide-react';
 import { LeagueId, Player } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { TeamCrest } from './TeamCrest';
+import { PlayerAvatar } from './PlayerAvatar';
 
 export interface SoldPlayerItem {
   player: Player;
@@ -159,32 +160,35 @@ export const RosterModal: React.FC<RosterModalProps> = ({
               {filteredPool.map((p, idx) => (
                 <div
                   key={p.id}
-                  className="p-3 rounded-xl bg-[#0B0E12] border border-slate-800 flex items-center justify-between gap-2"
+                  className="p-3 rounded-xl bg-[#0B0E12] border border-slate-800 flex items-center justify-between gap-2.5"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
-                        {p.set}
-                      </span>
-                      {idx === 0 && setFilter === 'ALL' && !query && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
-                          ON STAGE
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <PlayerAvatar id={p.id} name={p.name} countryCode={p.countryCode} size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                          {p.set}
                         </span>
-                      )}
-                      {p.isOverseas && (
-                        <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-sky-500/15 text-sky-400">
-                          OS
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs font-bold text-white mt-1 truncate">{p.name}</div>
-                    <div className="text-[11px] text-slate-400">
-                      {p.role} • {p.country} • OVR {p.rating}
+                        {idx === 0 && setFilter === 'ALL' && !query && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                            ON STAGE
+                          </span>
+                        )}
+                        {p.isOverseas && (
+                          <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-sky-500/15 text-sky-400">
+                            OS
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-bold text-white mt-1 truncate">{p.name}</div>
+                      <div className="text-[11px] text-slate-400">
+                        {p.role} • {p.country} • OVR {p.rating}
+                      </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-[10px] text-slate-500">Base</div>
-                    <div className="text-xs font-bold text-emerald-400 tabular-nums">
+                    <div className="text-xs font-bold text-amber-400 tabular-nums">
                       {formatCurrency(p.basePrice, league)}
                     </div>
                   </div>
@@ -212,6 +216,7 @@ export const RosterModal: React.FC<RosterModalProps> = ({
                       </div>
                     )}
                     <TeamCrest code={item.teamCode} size="sm" />
+                    <PlayerAvatar id={item.player.id} name={item.player.name} countryCode={item.player.countryCode} size="sm" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-white truncate">

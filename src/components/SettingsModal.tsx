@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Mic, Volume2, X } from 'lucide-react';
-import { RoomSettings, VoiceSettings } from '../types';
+import { Clock, Mic, Palette, Volume2, X } from 'lucide-react';
+import { GameThemeId, RoomSettings, VoiceSettings } from '../types';
 import { speakAuctioneer } from '../engine/audio';
 
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  theme: GameThemeId;
+  onUpdateTheme: (theme: GameThemeId) => void;
   voiceSettings: VoiceSettings;
   onUpdateVoiceSettings: (next: VoiceSettings) => void;
   roomSettings: RoomSettings;
@@ -16,6 +18,8 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
+  theme,
+  onUpdateTheme,
   voiceSettings,
   onUpdateVoiceSettings,
   roomSettings,
@@ -40,30 +44,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div className="bg-[#101418] border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+      <div className="bg-theme-surface border border-amber-500/30 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
         <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-black uppercase text-white">
-              Room &amp; Voice Settings
+              Theme, Room &amp; Voice Settings
             </h2>
             <p className="text-xs text-slate-400">
-              Customize bid countdown speed, Web Speech auctioneer, and sound FX
+              Switch stadium lighting theme, bid countdown speed, and Voice Auctioneer
             </p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+          {/* Stadium Theme Selector */}
+          <div className="p-4 rounded-xl bg-theme-elevated border border-slate-800 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-white">
+              <Palette className="w-4 h-4 text-amber-400" />
+              Stadium Game Theme
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: 'GOLD_STADIUM', label: 'Stadium Gold' },
+                  { id: 'CRIMSON_NIGHT', label: 'Crimson Night' },
+                  { id: 'EMERALD_ARENA', label: 'Emerald Arena' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  onClick={() => onUpdateTheme(opt.id)}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold border transition-colors ${
+                    theme === opt.id
+                      ? 'bg-amber-500 text-slate-950 border-amber-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Bid Timer */}
-          <div className="p-4 rounded-xl bg-[#0B0E12] border border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-theme-elevated border border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white">
-                <Clock className="w-4 h-4 text-emerald-400" />
+                <Clock className="w-4 h-4 text-amber-400" />
                 Bid Timer (Host)
               </div>
               <span className="text-[11px] text-slate-400">
@@ -71,19 +105,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
-              {([
-                { sec: 5, label: '5s Fast' },
-                { sec: 10, label: '10s Std' },
-                { sec: 15, label: '15s Relax' },
-                { sec: 20, label: '20s Chill' },
-              ] as const).map((opt) => (
+              {(
+                [
+                  { sec: 5, label: '5s Fast' },
+                  { sec: 10, label: '10s Std' },
+                  { sec: 15, label: '15s Relax' },
+                  { sec: 20, label: '20s Chill' },
+                ] as const
+              ).map((opt) => (
                 <button
                   key={opt.sec}
                   disabled={!isHost}
                   onClick={() => onUpdateRoomSettings({ ...roomSettings, timerSeconds: opt.sec })}
                   className={`py-2 rounded-lg text-xs font-bold border transition-colors ${
                     roomSettings.timerSeconds === opt.sec
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                      ? 'bg-amber-500 text-slate-950 border-amber-400'
                       : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
                   } disabled:opacity-50`}
                 >
@@ -94,13 +130,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Sound Effects */}
-          <div className="p-4 rounded-xl bg-[#0B0E12] border border-slate-800 flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-theme-elevated border border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Volume2 className="w-4 h-4 text-emerald-400" />
+              <Volume2 className="w-4 h-4 text-amber-400" />
               <div>
                 <div className="text-xs font-bold text-white">Sound Effects &amp; Gavel Chimes</div>
                 <div className="text-[11px] text-slate-400">
-                  Play Web Audio cues on bids, gavel, and player signings
+                  Play Web Audio cues on bids, gavel, and match results
                 </div>
               </div>
             </div>
@@ -113,7 +149,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }
               className={`px-3.5 py-1.5 rounded-lg text-xs font-black border ${
                 voiceSettings.soundEnabled
-                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
+                  ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
                   : 'bg-slate-900 border-slate-700 text-slate-400'
               }`}
             >
@@ -122,14 +158,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Voice Auctioneer */}
-          <div className="p-4 rounded-xl bg-[#0B0E12] border border-slate-800 space-y-4">
+          <div className="p-4 rounded-xl bg-theme-elevated border border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Mic className="w-4 h-4 text-emerald-400" />
+                <Mic className="w-4 h-4 text-sky-400" />
                 <div>
                   <div className="text-xs font-bold text-white">Voice Auctioneer (TTS)</div>
                   <div className="text-[11px] text-slate-400">
-                    Announces incoming players, current bids, and final hammer
+                    Announces incoming players, bids, and final hammer
                   </div>
                 </div>
               </div>
@@ -142,7 +178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-black border ${
                   voiceSettings.voiceEnabled
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400'
+                    ? 'bg-sky-500/20 border-sky-500/50 text-sky-300'
                     : 'bg-slate-900 border-slate-700 text-slate-400'
                 }`}
               >
@@ -154,7 +190,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <div className="flex justify-between text-[11px] text-slate-300 mb-1">
                   <span>Speaking Speed</span>
-                  <span className="font-mono text-emerald-400">{voiceSettings.rate.toFixed(2)}x</span>
+                  <span className="font-mono text-amber-400">{voiceSettings.rate.toFixed(2)}x</span>
                 </div>
                 <input
                   type="range"
@@ -168,14 +204,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       rate: parseFloat(e.target.value),
                     })
                   }
-                  className="w-full accent-emerald-500"
+                  className="w-full accent-amber-500"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] text-slate-300 mb-1">
                   <span>Voice Pitch</span>
-                  <span className="font-mono text-emerald-400">{voiceSettings.pitch.toFixed(2)}</span>
+                  <span className="font-mono text-amber-400">{voiceSettings.pitch.toFixed(2)}</span>
                 </div>
                 <input
                   type="range"
@@ -189,7 +225,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       pitch: parseFloat(e.target.value),
                     })
                   }
-                  className="w-full accent-emerald-500"
+                  className="w-full accent-amber-500"
                 />
               </div>
 
@@ -200,7 +236,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onChange={(e) =>
                     onUpdateVoiceSettings({ ...voiceSettings, voiceURI: e.target.value })
                   }
-                  className="w-full bg-[#101418] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-theme-surface border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
                 >
                   <option value="">System Default English Voice</option>
                   {voices.map((v) => (
@@ -218,7 +254,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     { ...voiceSettings, voiceEnabled: true }
                   )
                 }
-                className="w-full py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500 text-xs font-bold text-slate-200"
+                className="w-full py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-500 text-xs font-bold text-slate-200"
               >
                 Test Auctioneer Voice
               </button>
@@ -226,10 +262,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t border-slate-800 bg-[#0B0E12] flex justify-end">
+        <div className="px-5 py-3 border-t border-slate-800 bg-theme-elevated flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
+            className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black"
           >
             Save &amp; Close
           </button>

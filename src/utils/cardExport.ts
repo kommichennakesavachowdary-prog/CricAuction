@@ -201,3 +201,71 @@ export function exportSquadCardPNG(team: TeamState, overallScore: number) {
 
   triggerDownload(canvas, `${team.code}_Squad_CrickAuction.png`);
 }
+
+export function exportChampionTrophyPNG(
+  champion: TeamState,
+  runnerUpCode: string,
+  modeName: string,
+  finalSummary: string,
+  mvpName: string
+) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 576;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#060913';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const grad = ctx.createRadialGradient(512, 160, 20, 512, 180, 480);
+  grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+  grad.addColorStop(1, 'rgba(6, 9, 19, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#F59E0B';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 24px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`CRICKAUCTION ${modeName.toUpperCase()} CHAMPIONS`, 512, 92);
+
+  // Trophy Icon Draw
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath();
+  ctx.moveTo(462, 130);
+  ctx.lineTo(562, 130);
+  ctx.lineTo(546, 210);
+  ctx.lineTo(478, 210);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(502, 210, 20, 36);
+  ctx.fillRect(474, 246, 76, 14);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 58px Inter, sans-serif';
+  ctx.fillText(champion.name.toUpperCase(), 512, 330);
+
+  ctx.fillStyle = '#FCD34D';
+  ctx.font = 'bold 26px Inter, sans-serif';
+  ctx.fillText(`FINAL WIN vs ${runnerUpCode} • ${finalSummary}`, 512, 380);
+
+  ctx.fillStyle = '#0D1424';
+  ctx.fillRect(190, 420, 644, 88);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(190, 420, 644, 88);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = 'bold 16px Inter, sans-serif';
+  ctx.fillText('PLAYER OF THE TOURNAMENT • MANAGER', 512, 452);
+
+  ctx.fillStyle = '#38BDF8';
+  ctx.font = 'bold 26px Inter, sans-serif';
+  ctx.fillText(`${mvpName}  |  GM: ${champion.managerName}`, 512, 488);
+
+  triggerDownload(canvas, `${champion.code}_Champions_Trophy.png`);
+}

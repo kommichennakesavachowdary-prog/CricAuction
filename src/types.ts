@@ -168,6 +168,8 @@ export interface CompletedAuctionRecord {
   winnerScore: number;
 }
 
+export type GameThemeId = 'GOLD_STADIUM' | 'CRIMSON_NIGHT' | 'EMERALD_ARENA';
+
 export interface SquadEvaluation {
   teamCode: string;
   overall: number;

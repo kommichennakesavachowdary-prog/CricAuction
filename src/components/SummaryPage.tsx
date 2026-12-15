@@ -11,15 +11,18 @@ import {
 } from 'lucide-react';
 import { CompletedAuctionRecord, RosterPlayer, TeamState } from '../types';
 import { getModeConfig } from '../data/modes';
+import { ALL_PLAYERS } from '../data/players';
 import { autoPickPlayingXI, evaluateSquad, getOverseasCount } from '../engine/aiEngine';
 import { formatCurrency } from '../utils/currency';
 import { exportSquadCardPNG } from '../utils/cardExport';
 import { TeamCrest } from './TeamCrest';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface SummaryPageProps {
   record: CompletedAuctionRecord;
   onUpdateTeams: (nextTeams: TeamState[]) => void;
   onOpenTrade: () => void;
+  onPlayTournament: () => void;
   onBackToHub: () => void;
 }
 
@@ -27,6 +30,7 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
   record,
   onUpdateTeams,
   onOpenTrade,
+  onPlayTournament,
   onBackToHub,
 }) => {
   const [tab, setTab] = useState<'SQUADS' | 'EXPENSIVE' | 'RATINGS'>('RATINGS');
@@ -103,6 +107,13 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            onClick={onPlayTournament}
+            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow-lg shadow-amber-500/20"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            Play Matches &amp; Win Trophy
+          </button>
+          <button
             onClick={onOpenTrade}
             className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-300 text-xs font-bold flex items-center gap-1.5"
           >
@@ -142,8 +153,8 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
             onClick={() => setTab(t.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
               tab === t.id
-                ? 'bg-emerald-500 text-slate-950'
-                : 'bg-[#101418] text-slate-300 border border-slate-800 hover:border-slate-700'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-theme-surface text-slate-300 border border-slate-800 hover:border-slate-700'
             }`}
           >
             {t.icon}
@@ -160,8 +171,8 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
               key={team.code}
               className={`p-5 rounded-2xl border space-y-4 ${
                 index === 0
-                  ? 'bg-gradient-to-br from-emerald-500/10 to-[#101418] border-emerald-500/50'
-                  : 'bg-[#101418] border-slate-800'
+                  ? 'bg-gradient-to-br from-amber-500/15 to-[#0D1424] border-amber-500/50'
+                  : 'bg-theme-surface border-slate-800'
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -189,7 +200,7 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
                 </div>
 
                 <div className="text-right shrink-0 whitespace-nowrap">
-                  <div className="font-display text-4xl font-black text-emerald-400 tabular-nums leading-none">
+                  <div className="font-display text-4xl font-black text-amber-400 tabular-nums leading-none">
                     {ev.overall}
                   </div>
                   <div className="text-[10px] text-slate-400 font-bold uppercase">Scout / 100</div>
@@ -283,18 +294,21 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
                           : 'bg-[#0B0E12] border-slate-800 hover:border-slate-700'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-white truncate">{p.name}</span>
-                          {p.isOverseas && (
-                            <span className="text-[9px] px-1 rounded bg-sky-500/15 text-sky-400 font-bold">
-                              OS
-                            </span>
-                          )}
-                          {inXi && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-                        </div>
-                        <div className="text-[10px] text-slate-400">
-                          {p.role} • OVR {p.rating} • {p.acquiredVia}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <PlayerAvatar id={p.id} name={p.name} countryCode={p.countryCode} size="xs" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                            {p.isOverseas && (
+                              <span className="text-[9px] px-1 rounded bg-sky-500/15 text-sky-400 font-bold">
+                                OS
+                              </span>
+                            )}
+                            {inXi && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {p.role} • OVR {p.rating} • {p.acquiredVia}
+                          </div>
                         </div>
                       </div>
                       <span className="text-xs font-bold text-emerald-400 tabular-nums shrink-0">
@@ -341,9 +355,10 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
                       className="px-3 py-2 rounded-lg bg-[#0B0E12] border border-slate-800 flex items-center justify-between text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] text-emerald-400 font-bold w-5">
+                        <span className="font-mono text-[11px] text-amber-400 font-bold w-5">
                           {idx + 1}.
                         </span>
+                        <PlayerAvatar id={p.id} name={p.name} countryCode={p.countryCode} size="xs" />
                         <span className="font-bold text-white">{p.name}</span>
                         {p.isOverseas && (
                           <span className="text-[9px] px-1 rounded bg-sky-500/15 text-sky-400 font-bold">
@@ -362,29 +377,38 @@ export const SummaryPage: React.FC<SummaryPageProps> = ({
 
       {/* TOP EXPENSIVE TAB */}
       {tab === 'EXPENSIVE' && (
-        <div className="bg-[#101418] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
-          {record.topBuys.slice(0, 15).map((b, idx) => (
-            <div
-              key={`${b.playerName}-${idx}`}
-              className="p-3 rounded-xl bg-[#0B0E12] border border-slate-800 flex items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs font-black text-amber-400 w-6 text-center">
-                  #{idx + 1}
-                </span>
-                <TeamCrest code={b.teamCode} size="sm" />
-                <div>
-                  <div className="text-xs font-bold text-white">{b.playerName}</div>
-                  <div className="text-[11px] text-slate-400">
-                    {b.role} • {b.country} • Signed by {b.teamCode}
+        <div className="bg-theme-surface border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
+          {record.topBuys.slice(0, 15).map((b, idx) => {
+            const pObj = ALL_PLAYERS.find((p) => p.name === b.playerName);
+            return (
+              <div
+                key={`${b.playerName}-${idx}`}
+                className="p-3 rounded-xl bg-theme-elevated border border-slate-800 flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs font-black text-amber-400 w-6 text-center">
+                    #{idx + 1}
+                  </span>
+                  <TeamCrest code={b.teamCode} size="sm" />
+                  <PlayerAvatar
+                    id={pObj?.id ?? b.playerName}
+                    name={b.playerName}
+                    countryCode={pObj?.countryCode ?? 'IN'}
+                    size="sm"
+                  />
+                  <div>
+                    <div className="text-xs font-bold text-white">{b.playerName}</div>
+                    <div className="text-[11px] text-slate-400">
+                      {b.role} • {b.country} • Signed by {b.teamCode}
+                    </div>
                   </div>
                 </div>
+                <div className="text-sm font-black text-amber-400 tabular-nums">
+                  {formatCurrency(b.price, mode.league)}
+                </div>
               </div>
-              <div className="text-sm font-black text-emerald-400 tabular-nums">
-                {formatCurrency(b.price, mode.league)}
-              </div>
-            </div>
-          ))}
+            );
+          })}
           {record.topBuys.length === 0 && (
             <div className="text-center py-10 text-xs text-slate-500">
               No auction signings recorded in this session.

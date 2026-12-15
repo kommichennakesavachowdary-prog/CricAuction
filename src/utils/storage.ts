@@ -1,11 +1,24 @@
-import { CompletedAuctionRecord, VoiceSettings } from '../types';
+import { CompletedAuctionRecord, GameThemeId, VoiceSettings } from '../types';
 
 const KEYS = {
   MANAGER_NAME: 'crickauction_manager_name',
   VOICE: 'crickauction_voice_settings',
   HISTORY: 'crickauction_history',
   GAME_STATS: 'crickauction_minigame_stats',
+  THEME: 'crickauction_theme',
+  TROPHIES: 'crickauction_trophies',
 };
+
+export interface TrophyRecord {
+  id: string;
+  championCode: string;
+  championName: string;
+  runnerUpCode: string;
+  modeName: string;
+  mvpName: string;
+  wonByUser: boolean;
+  timestamp: number;
+}
 
 export interface MiniGameStats {
   gridBest: number;
@@ -91,6 +104,44 @@ export function loadMiniGameStats(): MiniGameStats {
 export function saveMiniGameStats(stats: MiniGameStats) {
   try {
     localStorage.setItem(KEYS.GAME_STATS, JSON.stringify(stats));
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadTheme(): GameThemeId {
+  try {
+    const val = localStorage.getItem(KEYS.THEME) as GameThemeId | null;
+    if (val === 'GOLD_STADIUM' || val === 'CRIMSON_NIGHT' || val === 'EMERALD_ARENA') {
+      return val;
+    }
+    return 'GOLD_STADIUM';
+  } catch {
+    return 'GOLD_STADIUM';
+  }
+}
+
+export function saveTheme(theme: GameThemeId) {
+  try {
+    localStorage.setItem(KEYS.THEME, theme);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadTrophies(): TrophyRecord[] {
+  try {
+    const raw = localStorage.getItem(KEYS.TROPHIES);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveTrophy(trophy: TrophyRecord) {
+  try {
+    const existing = loadTrophies().filter((t) => t.id !== trophy.id);
+    localStorage.setItem(KEYS.TROPHIES, JSON.stringify([trophy, ...existing].slice(0, 30)));
   } catch {
     // Ignore
   }

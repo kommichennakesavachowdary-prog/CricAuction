@@ -4,6 +4,7 @@ import { AuctionModeConfig, RosterPlayer, TeamState } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { getOverseasCount } from '../engine/aiEngine';
 import { TeamCrest } from './TeamCrest';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface TradeModalProps {
   isOpen: boolean;
@@ -251,9 +252,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                           : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <PlayerAvatar id={p.id} name={p.name} countryCode={p.countryCode} size="xs" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-white truncate">{p.name}</span>
                           {p.isOverseas && (
                             <span className="text-[9px] px-1 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">
                               OS
@@ -270,6 +273,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                           {p.role === 'Bowler'
                             ? `${p.stats.wickets}W / ${p.stats.econ}E`
                             : `${p.stats.runs}R / ${p.stats.sr}SR`}
+                        </div>
                         </div>
                       </div>
                       <div className="text-xs font-bold text-emerald-400 tabular-nums shrink-0">
@@ -317,9 +321,11 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                           : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
                       }`}
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <PlayerAvatar id={p.id} name={p.name} countryCode={p.countryCode} size="xs" />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-white truncate">{p.name}</span>
                           {p.isOverseas && (
                             <span className="text-[9px] px-1 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">
                               OS
@@ -336,6 +342,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                           {p.role === 'Bowler'
                             ? `${p.stats.wickets}W / ${p.stats.econ}E`
                             : `${p.stats.runs}R / ${p.stats.sr}SR`}
+                        </div>
                         </div>
                       </div>
                       <div className="text-xs font-bold text-emerald-400 tabular-nums shrink-0">

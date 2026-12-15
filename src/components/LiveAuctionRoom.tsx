@@ -43,6 +43,7 @@ import { playTone, speakAuctioneer, stopAuctioneerSpeech } from '../engine/audio
 import { exportSoldCardPNG } from '../utils/cardExport';
 import { RoomSyncClient, SyncMessage } from '../engine/multiplayer';
 import { TeamCrest } from './TeamCrest';
+import { PlayerAvatar } from './PlayerAvatar';
 import { RosterModal, SoldPlayerItem } from './RosterModal';
 
 interface LiveAuctionRoomProps {
@@ -491,7 +492,7 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 space-y-4">
       {/* Top Room Control Bar */}
-      <div className="bg-[#101418] border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-theme-surface border border-amber-500/20 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={onExitToHub}
@@ -544,7 +545,7 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
           {!isMultiplayer && (
             <button
               onClick={() => setShowFastForwardConfirm(true)}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-xs font-bold text-emerald-400 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-xs font-bold text-amber-300 flex items-center gap-1.5"
             >
               <FastForward className="w-3.5 h-3.5" />
               Fast Forward
@@ -730,11 +731,11 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
             mobileTab === 'STAGE' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <div className="bg-[#101418] border border-slate-800 rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+          <div className="bg-theme-surface border border-amber-500/25 rounded-2xl p-5 sm:p-6 relative overflow-hidden shadow-xl">
             {/* Top Bar on Stage */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-black uppercase tracking-wider">
+                <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-black uppercase tracking-wider">
                   SET: {currentPlayer.set}
                 </span>
                 <span className="text-xs text-slate-400 font-semibold">
@@ -744,9 +745,9 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
 
               <button
                 onClick={() => setShowRosterModal(true)}
-                className="px-3 py-1.5 rounded-lg bg-[#0B0E12] border border-slate-700 hover:border-emerald-500/50 text-xs font-bold text-slate-200 flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-theme-elevated border border-slate-700 hover:border-amber-500/50 text-xs font-bold text-slate-200 flex items-center gap-1.5"
               >
-                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 text-amber-400" />
                 Roster &amp; Pool
               </button>
             </div>
@@ -754,16 +755,14 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
             {/* Player Spotlight */}
             <div className="py-5 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5">
               <div className="flex items-center gap-4">
-                {/* Jersey/Avatar */}
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-slate-900 to-slate-950 border border-emerald-500/30 flex flex-col items-center justify-center shrink-0">
-                  <span className="font-display text-3xl font-black text-emerald-400 leading-none">
-                    {currentPlayer.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .slice(0, 2)
-                      .join('')}
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400 mt-1">
+                <div className="relative shrink-0">
+                  <PlayerAvatar
+                    id={currentPlayer.id}
+                    name={currentPlayer.name}
+                    countryCode={currentPlayer.countryCode}
+                    size="xl"
+                  />
+                  <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow whitespace-nowrap">
                     OVR {currentPlayer.rating}
                   </span>
                 </div>
@@ -805,7 +804,7 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
                       cx="40"
                       cy="40"
                       r="34"
-                      stroke={timer <= 3 ? '#F43F5E' : '#10B981'}
+                      stroke={timer <= 3 ? '#F43F5E' : '#F59E0B'}
                       strokeWidth="6"
                       strokeLinecap="round"
                       fill="none"
@@ -864,11 +863,11 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
 
             {/* Current Bid & Leading Paddle */}
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-4 rounded-xl bg-[#0B0E12] border border-slate-800">
+              <div className="p-4 rounded-xl bg-theme-elevated border border-slate-800">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   {highestBidder ? 'Current Highest Bid' : 'Opening Base Price'}
                 </div>
-                <div className="font-display text-4xl font-black text-emerald-400 tabular-nums mt-1">
+                <div className="font-display text-4xl font-black text-amber-400 tabular-nums mt-1">
                   {formatCurrency(currentBid, mode.league)}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5">
@@ -942,7 +941,7 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
                     handlePlaceBid(userTeamCode, nextBidAmount, managerName);
                   }
                 }}
-                className="sm:col-span-8 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all"
+                className="sm:col-span-8 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all"
               >
                 <Gavel className="w-4 h-4" />
                 {highestBidder === userTeamCode
@@ -1061,6 +1060,7 @@ export const LiveAuctionRoom: React.FC<LiveAuctionRoomProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <TeamCrest code={item.teamCode} size="xs" />
+                        <PlayerAvatar id={item.player.id} name={item.player.name} countryCode={item.player.countryCode} size="xs" />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-white truncate">
                             {item.player.name}

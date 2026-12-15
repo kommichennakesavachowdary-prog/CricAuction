@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AuctionModeId,
   CompletedAuctionRecord,
+  GameThemeId,
   LeagueId,
   Player,
   RoomSettings,
@@ -18,9 +19,12 @@ import { generateRoomCode } from './engine/multiplayer';
 import {
   loadAuctionHistory,
   loadManagerName,
+  loadTheme,
+  loadTrophies,
   loadVoiceSettings,
   saveCompletedAuction,
   saveManagerName,
+  saveTheme,
   saveVoiceSettings,
 } from './utils/storage';
 import { AppRoute, Navbar } from './components/Navbar';
@@ -28,6 +32,7 @@ import { LandingHub } from './components/LandingHub';
 import { LiveAuctionRoom } from './components/LiveAuctionRoom';
 import { SoldPlayerItem } from './components/RosterModal';
 import { SummaryPage } from './components/SummaryPage';
+import { TournamentPage } from './components/TournamentPage';
 import { TradeModal } from './components/TradeModal';
 import { SettingsModal } from './components/SettingsModal';
 import { MiniGamesPage } from './components/MiniGamesPage';
@@ -67,6 +72,7 @@ function createInitialTeams(
 
 export function App() {
   const [route, setRoute] = useState<AppRoute>('HUB');
+  const [theme, setTheme] = useState<GameThemeId>(loadTheme);
   const [managerName, setManagerName] = useState<string>(loadManagerName);
   const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(loadVoiceSettings);
   const [roomSettings, setRoomSettings] = useState<RoomSettings>({
@@ -87,15 +93,25 @@ export function App() {
   const [preTradeTeams, setPreTradeTeams] = useState<TeamState[] | null>(null);
   const [liveTradeTeamsOverride, setLiveTradeTeamsOverride] = useState<TeamState[] | null>(null);
 
-  // Summary & History
+  // Summary, Tournament & History
   const [history, setHistory] = useState<CompletedAuctionRecord[]>(loadAuctionHistory);
+  const [trophies, setTrophies] = useState(loadTrophies);
   const [activeSummary, setActiveSummary] = useState<CompletedAuctionRecord | null>(null);
 
   // Modals
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [tradeContext, setTradeContext] = useState<'NONE' | 'PRE' | 'LIVE' | 'SUMMARY'>('NONE');
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   const activeModeConfig = getModeConfig(selectedMode);
+
+  const handleUpdateTheme = (next: GameThemeId) => {
+    setTheme(next);
+    saveTheme(next);
+  };
 
   const handleUpdateManagerName = (name: string) => {
     setManagerName(name);
@@ -107,7 +123,12 @@ export function App() {
     saveVoiceSettings(next);
   };
 
-  const launchRoom = (multiplayer: boolean, host: boolean, customCode?: string, overrideTeam?: string) => {
+  const launchRoom = (
+    multiplayer: boolean,
+    host: boolean,
+    customCode?: string,
+    overrideTeam?: string
+  ) => {
     const teamCode = overrideTeam ?? selectedTeamCode;
     if (overrideTeam) setSelectedTeamCode(overrideTeam);
 
@@ -226,11 +247,12 @@ export function App() {
       : [];
 
   return (
-    <div className="min-h-screen bg-[#080A0C] text-slate-100 flex flex-col">
+    <div className="min-h-screen text-slate-100 flex flex-col">
       <Navbar
         route={route}
         onNavigate={(r) => setRoute(r)}
         managerName={managerName}
+        trophyCount={trophies.length}
         voiceSettings={voiceSettings}
         onToggleSound={() =>
           handleUpdateVoiceSettings({
@@ -275,10 +297,16 @@ export function App() {
             }}
             onJoinMultiplayerRoom={(code, team) => launchRoom(true, false, code, team)}
             history={history}
+            trophyCount={trophies.length}
             onViewSummaryRecord={(rec) => {
               setActiveSummary(rec);
               setSelectedMode(rec.modeId);
               setRoute('SUMMARY');
+            }}
+            onPlaySummaryTournament={(rec) => {
+              setActiveSummary(rec);
+              setSelectedMode(rec.modeId);
+              setRoute('TOURNAMENT');
             }}
             onNavigate={setRoute}
           />
@@ -317,7 +345,18 @@ export function App() {
               setHistory(loadAuctionHistory());
             }}
             onOpenTrade={() => setTradeContext('SUMMARY')}
+            onPlayTournament={() => setRoute('TOURNAMENT')}
             onBackToHub={() => setRoute('HUB')}
+          />
+        )}
+
+        {route === 'TOURNAMENT' && activeSummary && (
+          <TournamentPage
+            record={activeSummary}
+            soundEnabled={voiceSettings.soundEnabled}
+            onBackToSummary={() => setRoute('SUMMARY')}
+            onBackToHub={() => setRoute('HUB')}
+            onTrophyEarned={() => setTrophies(loadTrophies())}
           />
         )}
 
@@ -326,9 +365,9 @@ export function App() {
         {route === 'GUIDE' && <GuidePage />}
       </main>
 
-      <footer className="border-t border-slate-900 bg-[#080A0C] py-5 px-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-900 bg-theme-canvas py-5 px-4 text-center text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>CrickAuction Pro — IPL &amp; The Hundred Auction Simulator</span>
+          <span>CrickAuction Gold — Stadium Auction &amp; Championship Simulator</span>
           <div className="flex items-center gap-4">
             <button onClick={() => setRoute('HUB')} className="hover:text-slate-300">
               Auction Hub
@@ -349,6 +388,8 @@ export function App() {
       <SettingsModal
         isOpen={showSettingsModal}
         onClose={() => setShowSettingsModal(false)}
+        theme={theme}
+        onUpdateTheme={handleUpdateTheme}
         voiceSettings={voiceSettings}
         onUpdateVoiceSettings={handleUpdateVoiceSettings}
         roomSettings={roomSettings}

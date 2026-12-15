@@ -6,6 +6,7 @@ import { AUCTION_MODES } from '../data/modes';
 import { CompletedAuctionRecord } from '../types';
 import { formatCurrency } from '../utils/currency';
 import { TeamCrest } from './TeamCrest';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface StatsPageProps {
   history: CompletedAuctionRecord[];
@@ -168,8 +169,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({ history }) => {
               onClick={() => setSortBy(s.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
                 sortBy === s.id
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-[#0B0E12] text-slate-300 border border-slate-800'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-theme-elevated text-slate-300 border border-slate-800'
               }`}
             >
               {s.label}
@@ -193,13 +194,25 @@ export const StatsPage: React.FC<StatsPageProps> = ({ history }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
-              {aggregated.map((r, i) => (
-                <tr key={r.name} className="hover:bg-[#141920]">
+              {aggregated.map((r, i) => {
+                const matched = ALL_IPL_PLAYERS.find((p) => p.name === r.name);
+                return (
+                <tr key={r.name} className="hover:bg-[#141C2E]">
                   <td className="px-4 py-3 font-mono font-bold text-slate-400">{i + 1}</td>
                   <td className="px-4 py-3">
-                    <div className="font-bold text-white">{r.name}</div>
-                    <div className="text-[10px] text-slate-400">
-                      {r.role} • {r.country}
+                    <div className="flex items-center gap-2.5">
+                      <PlayerAvatar
+                        id={matched?.id ?? r.name}
+                        name={r.name}
+                        countryCode={matched?.countryCode ?? 'IN'}
+                        size="sm"
+                      />
+                      <div>
+                        <div className="font-bold text-white">{r.name}</div>
+                        <div className="text-[10px] text-slate-400">
+                          {r.role} • {r.country}
+                        </div>
+                      </div>
                     </div>
                   </td>
                   <td className="px-4 py-3">
@@ -209,7 +222,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({ history }) => {
                     </div>
                   </td>
                   <td className="px-4 py-3 font-mono text-slate-300 tabular-nums">{r.buys}</td>
-                  <td className="px-4 py-3 font-bold text-emerald-400 tabular-nums">
+                  <td className="px-4 py-3 font-bold text-sky-400 tabular-nums">
                     {formatCurrency(r.avgPrice, 'IPL')}
                   </td>
                   <td className="px-4 py-3 font-bold text-amber-400 tabular-nums flex items-center gap-1">
@@ -217,7 +230,8 @@ export const StatsPage: React.FC<StatsPageProps> = ({ history }) => {
                     {formatCurrency(r.maxPrice, 'IPL')}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
